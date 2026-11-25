@@ -176,6 +176,7 @@ button:disabled { cursor: default; }
 @keyframes fadeIn { from { opacity: 0; } }
 @keyframes slideIn { from { transform: translateX(30px); } }
 .drawer-head { display: grid; grid-template-columns: 31px 1fr auto; align-items: center; gap: 10px; }
+.drawer-head > .action-mark { grid-column: 3; }
 .drawer-head > button { border: 1px solid #d8ddd7; background: white; width: 29px; height: 29px; border-radius: 50%; font-size: 17px; color: #727e77; }
 .drawer-title { margin: 35px 0 30px; }
 .drawer-title > span { font: 12px var(--font-geist-mono); color: #708260; letter-spacing: .1em; }
@@ -628,7 +629,6 @@ body { font-size: 17px; line-height: 1.5; }
    chrome stays tighter than the other modules. */
 .manuscript-page-title { margin-bottom: 18px; }
 .manuscript-page-title h1 { margin: 6px 0 8px; font-size: clamp(28px, 2.6vw, 36px); }
-.manuscript-page-title > div > p:last-child { font-size: 14px; }
 .manuscript-selector button { min-height: 72px; padding: 10px 13px; }
 .paper-context { padding: 15px 18px; }
 .paper-context h2 { margin: 4px 0 3px; line-height: 1.25; }
@@ -1273,9 +1273,8 @@ small { font-size: 13px !important; line-height: 1.45; }
 
 .landing-page { display: grid; gap: 72px; padding-bottom: 28px; }
 .landing-hero { min-height: 560px; padding: 54px; display: grid; grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr); align-items: center; gap: 58px; overflow: hidden; border-radius: 20px; color: #f3f7f4; background: radial-gradient(circle at 78% 20%, rgba(183,237,98,.12), transparent 25%), #101715; }
-.landing-hero-copy h1 { max-width: 700px; margin: 18px 0; font-size: clamp(42px,5vw,68px); line-height: 1.02; letter-spacing: -.055em; font-weight: 620; }
+.landing-hero-copy h1 { max-width: 700px; margin: 0 0 18px; font-size: clamp(42px,5vw,68px); line-height: 1.02; letter-spacing: -.055em; font-weight: 620; }
 .landing-hero-copy > p { max-width: 620px; margin: 0; color: #aab6af; font-size: 17px; line-height: 1.65; }
-.landing-hero .eyebrow { color: #b9ef6f; }
 .landing-actions { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 10px; }
 .landing-actions .quiet-button { border-color: #3e4b45; color: #d4ddd8; }
 .landing-actions .quiet-button:hover { background: #202a26; }
@@ -1292,8 +1291,7 @@ small { font-size: 13px !important; line-height: 1.45; }
 .landing-demo > div span { padding: 12px 14px; border: 1px solid var(--line); border-radius: 9px; color: #526058; font-size: 14px; }
 .landing-demo > div i { width: 7px; height: 7px; margin-right: 9px; display: inline-block; border-radius: 50%; background: #719e3d; }
 
-.landing-section > .eyebrow, .landing-process .eyebrow, .landing-faq .eyebrow { color: #648d35; }
-.landing-section > h2, .landing-process h2, .landing-faq h2 { max-width: 760px; margin: 10px 0 26px; font-size: clamp(30px,3vw,42px); line-height: 1.12; letter-spacing: -.04em; }
+.landing-section > h2, .landing-process h2, .landing-faq h2 { max-width: 760px; margin: 0 0 26px; font-size: clamp(30px,3vw,42px); line-height: 1.12; letter-spacing: -.04em; }
 .landing-scenarios { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
 .landing-scenarios button { min-height: 250px; padding: 24px; display: flex; flex-direction: column; align-items: flex-start; border: 1px solid var(--line); border-radius: 12px; background: #fff; text-align: left; transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease; }
 .landing-scenarios button:hover { transform: translateY(-3px); border-color: #a7bc98; box-shadow: var(--shadow); }

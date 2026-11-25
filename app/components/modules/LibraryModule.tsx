@@ -36,7 +36,6 @@ export function LibraryModule({
       </div>
       <section className="page-intro compact">
         <div>
-          <p className="eyebrow">{t.libraryPage.eyebrow}</p>
           <h1>
             {t.libraryPage.titleLead}
             <em>{t.libraryPage.titleEm}</em>
@@ -67,12 +66,10 @@ export function LibraryModule({
         </PanelBoundary>
       )}
       {tab === "queue" && (
-        <section className="editable-section card reading-queue-section">
-          <div className="section-heading">
-            <div>
-              <span className="label">{t.libraryPage.queueLabel}</span>
-            </div>
-          </div>
+        <section
+          className="editable-section card reading-queue-section"
+          aria-label={t.libraryPage.queue}
+        >
           {!queued.length ? (
             <EmptyState title={t.libraryPage.noQueue} />
           ) : (

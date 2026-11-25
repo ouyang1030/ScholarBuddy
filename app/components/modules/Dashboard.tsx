@@ -99,8 +99,7 @@ export function Dashboard({
   return (
     <>
       <PageHeader
-        eyebrow={t.today.eyebrow}
-        title={t.today.title}
+        title={t.nav.dashboard}
         description={<LiveTimestamp />}
         compact
         actions={

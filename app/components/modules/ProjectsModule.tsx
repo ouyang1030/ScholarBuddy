@@ -15,7 +15,6 @@ export function ProjectPortfolio({ state, openEditor }: Pick<DataProps, "state" 
     <>
       <section className="page-intro compact">
         <div>
-          <p className="eyebrow">{t.projects.eyebrow}</p>
           <h1>
             {t.projects.titleLead}
             <em>{t.projects.titleEm}</em>
@@ -169,34 +168,25 @@ export function ProjectsModule({ state, openEditor }: Pick<DataProps, "state" | 
   const [tab, setTab] = useState<"projects" | "research-questions" | "experiments" | "ideas">(
     "projects",
   );
-  const configs = {
-    "research-questions": {
-      title: (
-        <>
-          {t.projects.questionsLead}
-          <em>{t.projects.questionsEm}</em>
-        </>
-      ),
-      eyebrow: t.projects.questionMap,
-    },
-    experiments: {
-      title: (
-        <>
-          {t.projects.experimentsLead}
-          <em>{t.projects.experimentsEm}</em>
-        </>
-      ),
-      eyebrow: t.projects.experimentRegister,
-    },
-    ideas: {
-      title: (
-        <>
-          {t.projects.ideasLead}
-          <em>{t.projects.ideasEm}</em>
-        </>
-      ),
-      eyebrow: t.projects.capturedIdeas,
-    },
+  const titles = {
+    "research-questions": (
+      <>
+        {t.projects.questionsLead}
+        <em>{t.projects.questionsEm}</em>
+      </>
+    ),
+    experiments: (
+      <>
+        {t.projects.experimentsLead}
+        <em>{t.projects.experimentsEm}</em>
+      </>
+    ),
+    ideas: (
+      <>
+        {t.projects.ideasLead}
+        <em>{t.projects.ideasEm}</em>
+      </>
+    ),
   };
   return (
     <>
@@ -225,8 +215,7 @@ export function ProjectsModule({ state, openEditor }: Pick<DataProps, "state" | 
       ) : (
         <RecordModule
           collection={tab}
-          title={configs[tab].title}
-          eyebrow={configs[tab].eyebrow}
+          title={titles[tab]}
           state={state}
           openEditor={openEditor}
           showProgress={tab !== "ideas"}

@@ -498,7 +498,6 @@ export function ManuscriptModule({
       <>
         <section className="page-intro compact">
           <div>
-            <p className="eyebrow">{t.paper.eyebrow}</p>
             <h1>
               {t.paper.startLead}
               <em>{t.paper.startEm}</em>
@@ -521,13 +520,7 @@ export function ManuscriptModule({
   return (
     <>
       <section className="page-intro compact manuscript-page-title">
-        <div>
-          <p className="eyebrow">{t.paper.eyebrow}</p>
-          <h1>
-            {t.paper.titleLead}
-            <em>{t.paper.titleEm}</em>
-          </h1>
-        </div>
+        <h1>{t.nav.manuscript}</h1>
         <button
           className="primary-button"
           onClick={() =>

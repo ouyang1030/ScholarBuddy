@@ -9,7 +9,6 @@ import { EmptyState, MetaPill } from "../primitives";
 export function RecordModule({
   collection,
   title,
-  eyebrow,
   state,
   openEditor,
   // A log entry and an idea have no percentage to report; showing an inert 0%
@@ -18,7 +17,6 @@ export function RecordModule({
 }: {
   collection: CollectionKey;
   title: React.ReactNode;
-  eyebrow: string;
   state: WorkbenchState;
   openEditor: (collection: CollectionKey, record?: Partial<RecordItem>) => void;
   showProgress?: boolean;
@@ -30,10 +28,7 @@ export function RecordModule({
   return (
     <>
       <section className="page-intro compact">
-        <div>
-          <p className="eyebrow">{eyebrow}</p>
-          <h1>{title}</h1>
-        </div>
+        <h1>{title}</h1>
         <button className="primary-button" onClick={() => openEditor(collection)}>
           {t.records.new(label)} <b>+</b>
         </button>

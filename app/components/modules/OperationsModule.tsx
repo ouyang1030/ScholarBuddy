@@ -367,7 +367,6 @@ export function OperationsModule(props: OperationsProps) {
                 <em>{t.operations.logEm}</em>
               </>
             }
-            eyebrow={t.operations.logEyebrow}
             state={props.state}
             openEditor={props.openEditor}
             showProgress={false}

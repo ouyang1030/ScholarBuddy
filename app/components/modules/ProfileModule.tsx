@@ -494,13 +494,7 @@ export function ProfileModule({
   return (
     <section className="profile-page" aria-label={t.profile.aria}>
       <section className="page-intro compact">
-        <div>
-          <p className="eyebrow">{t.profile.eyebrow}</p>
-          <h1>
-            {t.profile.titleLead}
-            <em>{t.profile.titleEm}</em>
-          </h1>
-        </div>
+        <h1>{t.nav.profile}</h1>
         <span className="status-pill mint">
           <i />
           {t.profile.thisMac}

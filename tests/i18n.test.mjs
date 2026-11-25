@@ -101,6 +101,7 @@ test("the server renders the chosen language in the first frame", async () => {
   assert.ok(nonce);
   const html = await chinese.text();
   assert.match(html, /<html lang="zh-CN"/);
+  assert.match(html, /<h1[^>]*>今日<\/h1>/);
   assert.match(html, /今日日程/);
   assert.match(html, /正在加载记录…/);
   assert.doesNotMatch(html, /TODAY’S SCHEDULE/);

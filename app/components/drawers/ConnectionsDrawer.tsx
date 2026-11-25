@@ -135,14 +135,14 @@ export function ConnectionsDrawer({
         className="action-drawer connections-drawer"
         role="dialog"
         aria-modal="true"
-        aria-label={t.connections.label}
+        aria-labelledby="connections-title"
         tabIndex={-1}
         onMouseDown={(e) => e.stopPropagation()}
       >
         <DrawerHeader
-          label={t.connections.label}
+          closeLabel={t.connections.title}
           mark="⌁"
-          eyebrow={t.connections.eyebrow}
+          titleId="connections-title"
           title={t.connections.title}
           onClose={onClose}
         />

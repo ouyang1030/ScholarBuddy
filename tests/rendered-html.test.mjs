@@ -78,7 +78,7 @@ test("server-renders the Sports Research OS", async () => {
   assert.match(hosted, /property="og:image" content="https:\/\/www\.scholarbuddy\.tech\/og\.png"/);
   assert.doesNotMatch(hosted, /attacker\.example/);
   assert.match(html, /ScholarBuddy — Sports Research OS/i);
-  assert.match(html, /Move one thing forward/i);
+  assert.match(html, /<h1[^>]*>Today<\/h1>/);
   assert.match(html, /Define one result worth finishing today/i);
   assert.match(html, /TODAY’S SCHEDULE/);
   assert.match(html, /Preparing focus timer/i);
@@ -182,8 +182,7 @@ test("client routes all bridge calls through pairing auth and keeps daily and so
   assert.match(source, /scholarbuddy-ai-provider/);
   assert.match(source, /manuscriptId/);
   assert.match(source, /projectId/);
-  assert.match(source, /titleLead: "One paper, "/);
-  assert.match(source, /<em>\{t\.paper\.titleEm\}<\/em>/);
+  assert.match(source, /<h1>\{t\.nav\.manuscript\}<\/h1>/);
   assert.match(source, /scholarbuddy-focus-en-v2/);
   assert.match(source, /Focus session length/);
   assert.match(source, /scholarbuddy-focus-completed/);

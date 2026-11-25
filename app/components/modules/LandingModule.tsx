@@ -19,7 +19,6 @@ export function LandingModule({
     <article className="landing-page">
       <section className="landing-hero">
         <div className="landing-hero-copy">
-          <span className="eyebrow">{t.landing.eyebrow}</span>
           <h1>{t.landing.title}</h1>
           <p>{t.landing.lead}</p>
           <div className="landing-actions">
@@ -59,7 +58,6 @@ export function LandingModule({
       </section>
 
       <section className="landing-section" aria-labelledby="landing-scenarios">
-        <span className="eyebrow">{t.landing.surfaces}</span>
         <h2 id="landing-scenarios">{t.landing.surfacesTitle}</h2>
         <div className="landing-scenarios">
           <button onClick={() => openModule("dashboard")}>
@@ -85,7 +83,6 @@ export function LandingModule({
 
       <section className="landing-process card" aria-labelledby="landing-process">
         <div>
-          <span className="eyebrow">{t.landing.loop}</span>
           <h2 id="landing-process">{t.landing.loopTitle}</h2>
         </div>
         <ol>
@@ -108,7 +105,6 @@ export function LandingModule({
       </section>
 
       <section className="landing-section" aria-labelledby="landing-connections">
-        <span className="eyebrow">{t.landing.systems}</span>
         <h2 id="landing-connections">{t.landing.systemsTitle}</h2>
         <div className="landing-integrations">
           <article>
@@ -131,7 +127,6 @@ export function LandingModule({
 
       <section className="landing-faq card" aria-labelledby="landing-faq">
         <div>
-          <span className="eyebrow">{t.landing.start}</span>
           <h2 id="landing-faq">{t.landing.faqTitle}</h2>
         </div>
         <div>

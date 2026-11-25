@@ -57,7 +57,7 @@ export function DrawerHeader({
   closeLabel,
   onClose,
 }: {
-  label: string;
+  label?: string;
   mark: React.ReactNode;
   eyebrow?: React.ReactNode;
   title: React.ReactNode;
@@ -76,11 +76,11 @@ export function DrawerHeader({
           onClick={(event) =>
             closeWithTransition(onClose, event.currentTarget.closest(".drawer-backdrop"))
           }
-          aria-label={`${t.common.close} · ${closeLabel || label}`}
+          aria-label={[t.common.close, closeLabel || label].filter(Boolean).join(" · ")}
         >
           ×
         </button>
-        <span className="label">{label}</span>
+        {label && <span className="label">{label}</span>}
         <span className={`action-mark ${tone}`} aria-hidden="true">
           {mark}
         </span>
@@ -151,7 +151,7 @@ export function PageHeader({
   actions,
   compact = false,
 }: {
-  eyebrow: React.ReactNode;
+  eyebrow?: React.ReactNode;
   title: React.ReactNode;
   /** The eyebrow already names the page; the heading stays for screen readers. */
   hideTitle?: boolean;
@@ -162,7 +162,7 @@ export function PageHeader({
   return (
     <section className={`page-header ${compact ? "compact" : ""}`}>
       <div>
-        <p className="eyebrow">{eyebrow}</p>
+        {eyebrow && <p className="eyebrow">{eyebrow}</p>}
         <h1 className={hideTitle ? "sr-only" : undefined}>{title}</h1>
         {description && <div className="page-header-description">{description}</div>}
       </div>
