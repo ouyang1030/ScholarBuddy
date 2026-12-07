@@ -376,19 +376,19 @@ test("AI providers use their native request and response formats", () => {
       key: "OPENAI_API_KEY",
       adapter: "responses",
       url: "https://api.openai.com/v1/responses",
-      model: "gpt-5.6-terra",
+      model: "gpt-6.2-sol",
     },
     claude: {
       key: "ANTHROPIC_API_KEY",
       adapter: "anthropic-messages",
       url: "https://api.anthropic.com/v1/messages",
-      model: "claude-sonnet-5",
+      model: "claude-sonnet-5-5",
     },
     grok: {
       key: "XAI_API_KEY",
       adapter: "responses",
       url: "https://api.x.ai/v1/responses",
-      model: "grok-4.6",
+      model: "grok-4.7",
     },
     gemini: {
       key: "GEMINI_API_KEY",
@@ -412,7 +412,7 @@ test("AI providers use their native request and response formats", () => {
   const openaiRequest = modelRequest(openai, "system rule", "user task", 777);
   assert.equal(openaiRequest.init.headers.Authorization, "Bearer secret");
   assert.deepEqual(JSON.parse(openaiRequest.init.body), {
-    model: "gpt-5.6-terra",
+    model: "gpt-6.2-sol",
     instructions: "system rule",
     input: "user task",
     max_output_tokens: 777,
@@ -1953,6 +1953,18 @@ test("the six contextual workflows have distinct inputs, sources, and direct out
 const refusal = async (promise, code) => {
   await assert.rejects(promise, (error) => error.status === 422 && error.code === code);
 };
+
+test("an answer may use 16,000 tokens by default, and more when configured", async () => {
+  await workflowHarness(async ({ ask, providerCalls, settings }) => {
+    await ask({ command: "@ask-knowledge", input: "pressing intensity" });
+    // Thinking counts toward the limit on most current models, so the old
+    // 2,400-token ceiling could end a run before its answer began.
+    assert.equal(providerCalls.at(-1).max_tokens, 16_000);
+    settings.SCHOLARBUDDY_AI_MAX_OUTPUT_TOKENS = "40000";
+    await ask({ command: "@ask-knowledge", input: "pressing intensity" });
+    assert.equal(providerCalls.at(-1).max_tokens, 40_000);
+  });
+});
 
 async function workflowHarness(run, calendar = null) {
   const zoteroCalls = [];

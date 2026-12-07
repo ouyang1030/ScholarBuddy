@@ -153,7 +153,7 @@ export function modelRequest(target, system, prompt, maxOutputTokens, options = 
         ],
         temperature: target.provider === "kimi" ? 1 : 0.2,
         max_tokens: maxOutputTokens,
-        // DeepSeek V4 enables thinking by default. These workflows need a concise
+        // DeepSeek's Flash model thinks by default. These workflows need a concise
         // final answer inside a bounded output budget, so do not let hidden
         // reasoning consume the entire allowance before content is produced.
         ...(target.provider === "deepseek" ? { thinking: { type: "disabled" } } : {}),

@@ -13,6 +13,8 @@ All notable changes will be documented here. This project follows semantic versi
 
 ### Changed
 
+- Default AI models: DeepSeek `deepseek-flash` (the old `deepseek-v4-flash` name is retired and only forwarded), Kimi `kimi-k3.1-pro`, ChatGPT `gpt-6.2-sol`, Claude `claude-sonnet-5-5`, and Grok `grok-4.7`. Gemini stays on `gemini-3.8-flash`. A model set in `.env.local` or on the setup page still takes precedence.
+- One AI answer may use up to 16,000 tokens by default, up from a fixed 2,400. Thinking counts toward that limit on most current models, so a run could stop before its answer began. `SCHOLARBUDDY_AI_MAX_OUTPUT_TOKENS` now raises the limit as well as lowering it. Each run holds that much of the daily budget until the provider reports what it used, so the default `SCHOLARBUDDY_AI_DAILY_TOKENS` rises from 50,000 to 300,000.
 - PhD Operations is now simply Operations (事务 in Chinese).
 - The language button replaces the initials button at the right of the top bar. Profile stays in the sidebar.
 - Interface copy is shorter: page and drawer descriptions, explanatory placeholders, and repeated hints are gone, and the user guide is condensed.

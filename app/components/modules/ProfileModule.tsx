@@ -211,7 +211,7 @@ export function ProfileModule({
   }
   const allSegments = [...merged.values()];
   const recoveries = allSegments.filter(
-    (s) => ["gap", "confirmed"].includes(s.status) && (!operationsTab || s.operationId),
+    (s) => s.status === "gap" && (!operationsTab || s.operationId),
   );
   // Operation effort is read in minutes, so a running session moves it once a
   // minute rather than on every tick of the timer.
@@ -491,6 +491,25 @@ export function ProfileModule({
             value: tokenValue(profile?.ai.total || 0),
             note: unknownAI ? t.profile.knownUsage : "",
           };
+  const renderRecovery = (segment: FocusSegment) => (
+    <div className="profile-recovery" key={segment.segmentId}>
+      <span>
+        {segmentTime(segment.startedAt)} – {segmentTime(segment.endedAt)}{" "}
+        <small>
+          {operationsTab && segment.operationId ? `${operationTitle(segment.operationId)} · ` : ""}
+          {duration((Date.parse(segment.endedAt) - Date.parse(segment.startedAt)) / 1000)} ·{" "}
+          {t.profile.notCounted}
+        </small>
+      </span>
+      <button className="quiet-button" onClick={() => void updateRecovery(segment, "confirmed")}>
+        {t.profile.count}
+      </button>
+      <button className="quiet-button" onClick={() => void updateRecovery(segment, "dismissed")}>
+        {t.profile.asBreak}
+      </button>
+    </div>
+  );
+
   return (
     <section className="profile-page" aria-label={t.profile.aria}>
       <section className="page-intro compact">
@@ -602,43 +621,7 @@ export function ProfileModule({
               <p>{t.profile.interruptedHint}</p>
             </div>
           </div>
-          {recoveries.map((segment) => (
-            <div className="profile-recovery" key={segment.segmentId}>
-              <span>
-                {segmentTime(segment.startedAt)} – {segmentTime(segment.endedAt)}{" "}
-                <small>
-                  {operationsTab && segment.operationId
-                    ? `${operationTitle(segment.operationId)} · `
-                    : ""}
-                  {duration((Date.parse(segment.endedAt) - Date.parse(segment.startedAt)) / 1000)} ·{" "}
-                  {segment.status === "confirmed" ? t.profile.addedByYou : t.profile.notCounted}
-                </small>
-              </span>
-              {segment.status === "gap" ? (
-                <>
-                  <button
-                    className="quiet-button"
-                    onClick={() => void updateRecovery(segment, "confirmed")}
-                  >
-                    {t.profile.count}
-                  </button>
-                  <button
-                    className="quiet-button"
-                    onClick={() => void updateRecovery(segment, "dismissed")}
-                  >
-                    {t.profile.asBreak}
-                  </button>
-                </>
-              ) : (
-                <button
-                  className="quiet-button"
-                  onClick={() => void updateRecovery(segment, "gap")}
-                >
-                  {t.profile.undo}
-                </button>
-              )}
-            </div>
-          ))}
+          {recoveries.map(renderRecovery)}
         </section>
       )}
       <div className="profile-overview card">
