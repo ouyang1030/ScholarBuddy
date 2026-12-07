@@ -2,6 +2,21 @@ function clean(value) {
   return value === null || value === undefined ? "" : String(value);
 }
 
+// A request Calendar can answer but must turn down. It is returned as
+// { refused: reason } for the Bridge to put into words, rather than thrown,
+// which osascript would report as a failure of Calendar itself.
+function Refusal(reason) {
+  this.reason = reason;
+}
+
+function recurring(event) {
+  try {
+    return Boolean(clean(event.recurrence()));
+  } catch (_) {
+    return false;
+  }
+}
+
 function cssColor(value) {
   const channels = clean(value).split(",").slice(0, 3).map(Number);
   if (channels.length !== 3 || channels.some((channel) => !Number.isFinite(channel))) return "";
@@ -32,6 +47,7 @@ function calendarEvents(calendar, start, end) {
         notes: clean(event.description()),
         calendar: name,
         color,
+        recurring: recurring(event),
       }];
     } catch (_) {
       return [];
@@ -81,9 +97,9 @@ function writableCalendar(calendars, requestedName) {
     const requested = calendars.find((calendar) => clean(calendar.name()) === requestedName);
     if (requested) {
       try { if (requested.writable()) return requested; } catch (_) { return requested; }
-      throw new Error("The selected calendar is read-only.");
+      throw new Refusal("readOnly");
     }
-    throw new Error("The selected calendar was not found.");
+    throw new Refusal("calendarMissing");
   }
   return calendars.find((calendar) => {
     try { return calendar.writable(); } catch (_) { return true; }
@@ -91,9 +107,23 @@ function writableCalendar(calendars, requestedName) {
 }
 
 function run(argv) {
+  try {
+    return perform(argv);
+  } catch (error) {
+    if (error instanceof Refusal) return JSON.stringify({ refused: error.reason });
+    throw error;
+  }
+}
+
+function perform(argv) {
   const Calendar = Application("Calendar");
   const action = argv[0] || "list";
   const payload = argv[1] ? JSON.parse(argv[1]) : {};
+
+  // Whether the Bridge may talk to Calendar at all. Asking for the calendars'
+  // names takes one round trip; reading events walks every one of them.
+  if (action === "probe") return JSON.stringify({ calendars: Calendar.calendars.name().length });
+
   const calendars = Calendar.calendars();
 
   if (action === "list") {
@@ -113,7 +143,7 @@ function run(argv) {
     const existing = findEventByExternalId(calendars, payload.externalId);
     if (existing) return JSON.stringify({ saved: true, id: clean(existing.event.uid()), deduplicated: true });
     const calendar = writableCalendar(calendars, payload.calendar);
-    if (!calendar) throw new Error("No writable calendar is available.");
+    if (!calendar) throw new Refusal("noWritable");
     const marker = externalMarker(payload.externalId);
     const notes = payload.notes === undefined ? "Created by ScholarBuddy" : clean(payload.notes);
     const event = Calendar.Event({
@@ -127,7 +157,10 @@ function run(argv) {
   }
 
   const match = findEvent(calendars, clean(payload.id));
-  if (!match) throw new Error("Calendar event was not found.");
+  if (!match) throw new Refusal("eventMissing");
+  // A repeating event is found by the id its whole series shares, so a change
+  // meant for one day would move or delete every occurrence.
+  if (recurring(match.event)) throw new Refusal("recurring");
 
   if (action === "update") {
     const newStart = new Date(payload.start);

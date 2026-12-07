@@ -362,6 +362,7 @@ export const zh: Messages = {
     deleteFor: (title: string) => `删除“${title}”`,
     edit: "编辑日程",
     delete: "删除日程",
+    recurring: "重复日程：请在“日历”App 中修改",
     refresh: "刷新",
     syncing: "正在同步…",
     loadFailed: "日历加载失败。",

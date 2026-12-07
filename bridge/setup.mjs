@@ -13,7 +13,7 @@ import {
   pairingBinding,
   issuePairingCode,
 } from "./access.mjs";
-import { runCalendar, chooseVault } from "./macos.mjs";
+import { runCalendar, chooseVault, prepareCalendarReading } from "./macos.mjs";
 import { httpError, html, json, readJson } from "./http.mjs";
 import { currentLanguage, t } from "./i18n.mjs";
 import { providerDefinitions, modelConfig, testProviderModel } from "./providers.mjs";
@@ -105,15 +105,10 @@ export async function handleSetup(request, config) {
   if (url.pathname === "/setup/vault-picker" && request.method === "POST")
     return json("", { path: await chooseVault() });
   if (url.pathname === "/setup/test/calendar" && request.method === "POST") {
-    const start = new Date();
-    const end = new Date(start.getTime() + 1000);
-    await runCalendar(
-      config,
-      "list",
-      { start: start.toISOString(), end: end.toISOString() },
-      request.signal,
-    );
-    return json("", { connected: true });
+    // Changing events goes through scripting, which needs macOS to let the
+    // Bridge drive Calendar; reading is fast only once the helper may read it.
+    await runCalendar(config, "probe", {}, request.signal);
+    return json("", { connected: true, reading: await prepareCalendarReading(config) });
   }
   if (url.pathname === "/setup/grants") {
     if (request.method === "GET")

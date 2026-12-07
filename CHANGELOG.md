@@ -19,6 +19,11 @@ All notable changes will be documented here. This project follows semantic versi
 - Statuses, stages, sections, and the other record vocabularies are still written to the vault in English whatever the interface language; only their labels are translated.
 - Dates, times, and large numbers follow the interface language; token totals use compact notation (1.2K, 1.2万).
 
+### Fixed
+
+- Calendar no longer reports "unavailable or permission was denied" when it is only slow. With a few large or subscribed calendars, scripting Calendar took longer than the Bridge waits, so the setup page's test and the connection status failed. They now ask Calendar one quick question, and the schedule and AI planning read events through the notification helper's EventKit access, which also returns every occurrence of a repeating event. **Test permission** on the setup page grants that access. Scripting remains the fallback and still makes every change.
+- Calendar errors say what went wrong: macOS blocked the Bridge, Calendar took too long, the event is gone, or the calendar is read-only. A repeating event can no longer be edited or deleted from Today's schedule, which would have changed the whole series.
+
 ## 1.0.0
 
 ### Renamed, with no fallback to the old names

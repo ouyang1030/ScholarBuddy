@@ -59,10 +59,7 @@ async function computeBridgeStatus(config, fresh) {
     /* unavailable */
   }
   try {
-    await runCalendar(config, "list", {
-      start: new Date().toISOString(),
-      end: new Date(Date.now() + 1000).toISOString(),
-    });
+    await runCalendar(config, "probe", {});
     status.calendar.connected = true;
   } catch {
     /* unavailable */

@@ -47,7 +47,7 @@ export function nativeReminders(directory) {
       await exec(
         "/usr/bin/open",
         ["-g", "-n", "-W", helperApp, "--args", "--request", input, output],
-        { timeout: action === "authorize" ? 180_000 : 20_000 },
+        { timeout: ["authorize", "calendarAccess"].includes(action) ? 180_000 : 20_000 },
       );
       const result = JSON.parse(await readFile(output, "utf8"));
       if (result.error)

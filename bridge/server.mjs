@@ -448,6 +448,8 @@ async function serve(configPromise, incoming, outgoing) {
       "provider_auth",
       "provider_error",
       "calendar_unavailable",
+      "calendar_permission",
+      "calendar_timeout",
       "config_invalid",
     ]);
     const code =

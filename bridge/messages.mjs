@@ -111,6 +111,19 @@ export const en = {
     copied: "Copied",
     local: "This page is served only by the Bridge on this computer.",
   },
+  calendar: {
+    unavailable: "Calendar could not be reached. Open Calendar once, then try again.",
+    automationDenied:
+      "macOS is not letting the Bridge use Calendar. Turn on Calendar for node under System Settings → Privacy & Security → Automation, then try again.",
+    timeout:
+      "Calendar took too long to answer. Use Test permission on the Bridge setup page so events can be read the fast way.",
+    eventMissing: "That event is no longer in Calendar. Refresh and try again.",
+    recurring:
+      "This event repeats. Change or delete it in Calendar so the whole series is not affected.",
+    readOnly: "The selected calendar is read-only.",
+    calendarMissing: "The selected calendar was not found.",
+    noWritable: "No calendar on this Mac accepts new events.",
+  },
   setup: {
     title: "ScholarBuddy Mac setup",
     language: "Language",
@@ -169,6 +182,10 @@ export const en = {
       folderSelected: "Folder selected. Choose Save vault to use it.",
       vaultSaved: "Obsidian vault saved.",
       calendarReady: "Calendar permission is ready.",
+      calendarSlowDenied:
+        "Calendar is connected, but events will load slowly. Allow Calendar access for ScholarBuddy Reminders under System Settings → Privacy & Security → Calendars, then test again.",
+      calendarSlowHelper:
+        "Calendar is connected, but events will load slowly: the ScholarBuddy Reminders helper could not be set up. Install Apple's Command Line Tools with xcode-select --install, then test again.",
       requestFailed: "Setup request failed.",
       fixedToken:
         "A fixed SCHOLARBUDDY_BRIDGE_TOKEN is configured, so every allowed site shares one credential that never lapses. Remove it to pair each site separately.",
@@ -288,6 +305,17 @@ export const zh = {
     copied: "已复制",
     local: "此页面仅由这台电脑上的 Bridge 提供。",
   },
+  calendar: {
+    unavailable: "无法连接日历。请先打开一次“日历”App，然后重试。",
+    automationDenied:
+      "macOS 不允许 Bridge 使用日历。请在“系统设置 → 隐私与安全性 → 自动化”中为 node 打开“日历”，然后重试。",
+    timeout: "日历响应超时。请在 Bridge 设置页点击“测试权限”，以便更快地读取日程。",
+    eventMissing: "该日程已不在日历中。请刷新后重试。",
+    recurring: "这是重复日程。请在“日历”App 中修改或删除，以免影响整个系列。",
+    readOnly: "所选日历为只读。",
+    calendarMissing: "找不到所选日历。",
+    noWritable: "这台 Mac 上没有可添加日程的日历。",
+  },
   setup: {
     title: "ScholarBuddy Mac 设置",
     language: "语言",
@@ -344,6 +372,10 @@ export const zh = {
       folderSelected: "已选择文件夹。点击“保存库路径”即可使用。",
       vaultSaved: "Obsidian 库已保存。",
       calendarReady: "日历权限已就绪。",
+      calendarSlowDenied:
+        "日历已连接，但读取日程会很慢。请在“系统设置 → 隐私与安全性 → 日历”中允许 ScholarBuddy Reminders 访问，然后重新测试。",
+      calendarSlowHelper:
+        "日历已连接，但读取日程会很慢：无法设置 ScholarBuddy Reminders 助手。请运行 xcode-select --install 安装 Apple 命令行工具，然后重新测试。",
       requestFailed: "设置请求失败。",
       fixedToken:
         "已配置固定的 SCHOLARBUDDY_BRIDGE_TOKEN，所有允许的网站共用一个永不过期的凭据。移除它即可为每个网站单独配对。",

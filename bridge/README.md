@@ -51,7 +51,7 @@ The service binds only to `127.0.0.1`. Pairing uses a five-minute, one-time code
 ## Local integrations
 
 - Zotero and Obsidian features are available wherever their local paths and APIs are reachable.
-- Calendar and Mail adapters use macOS JavaScript for Automation and require user-approved Automation permissions.
+- Calendar and Mail adapters use macOS JavaScript for Automation and require user-approved Automation permissions. Calendar events are read through the notification helper's EventKit access when it has Calendar permission (granted from **Test permission** on the setup page); scripting Calendar walks every event and is the fallback, and it still makes every change. A repeating event is changed in Calendar, not through the Bridge.
 - Mail scanning starts only once a submission attempt exists: opening Submission Tracker scans at most once every six hours, and **Check email updates** scans on demand. It checks recent Inbox messages against saved submission identifiers or manuscript titles and stores only matching audit metadata in Obsidian. Acceptance, rejection, withdrawal, and publication require confirmation before Obsidian changes.
 - AI requests use only the sources selected for that workflow. Credentials remain inside the Bridge.
 - Each provider uses its native API protocol; changing providers does not expose one provider's key to another.

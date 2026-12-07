@@ -44,8 +44,46 @@ final class ReminderDelegate: NSObject, NSApplicationDelegate, UNUserNotificatio
         if #available(macOS 14.0, *) { return status == .fullAccess }
         return status == .authorized
     }
+    func calendarState() -> String {
+        if calendarAllowed() { return "granted" }
+        return EKEventStore.authorizationStatus(for: .event) == .notDetermined ? "notDetermined" : "denied"
+    }
+    func hex(_ calendar: EKCalendar) -> String {
+        guard let cg = calendar.cgColor, let color = NSColor(cgColor: cg)?.usingColorSpace(.sRGB) else { return "" }
+        let channel = { (value: CGFloat) in String(format: "%02x", Int((max(0, min(1, value)) * 255).rounded())) }
+        return "#" + channel(color.redComponent) + channel(color.greenComponent) + channel(color.blueComponent)
+    }
+    // The Bridge's schedule reads through here: EventKit answers from Calendar's
+    // index, where scripting Calendar.app walks every event and takes seconds per
+    // calendar. The fields match what bridge/calendar.jxa returns for "list".
+    func events(_ payload: [String: Any]) {
+        guard calendarAllowed() else { finish(["error": "Allow Calendar access for ScholarBuddy Reminders in System Settings."]); return }
+        let start = Date(timeIntervalSince1970: (payload["start"] as? Double ?? 0) / 1000)
+        let end = Date(timeIntervalSince1970: (payload["end"] as? Double ?? 0) / 1000)
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let events = store.events(matching: store.predicateForEvents(withStart: start, end: end, calendars: nil))
+            .filter { $0.endDate > start && $0.startDate < end }
+            .map { event -> [String: Any] in
+                ["id": event.calendarItemIdentifier, "title": event.title ?? "Untitled event",
+                 "start": formatter.string(from: event.startDate), "end": formatter.string(from: event.endDate), "allDay": event.isAllDay,
+                 "location": event.location ?? "", "notes": event.notes ?? "", "calendar": event.calendar.title,
+                 "color": hex(event.calendar), "recurring": event.hasRecurrenceRules]
+            }
+            .sorted { ($0["start"] as? String ?? "") < ($1["start"] as? String ?? "") }
+        let writable = store.calendars(for: .event).filter { $0.allowsContentModifications }
+        let preferred = store.defaultCalendarForNewEvents.map { first in [first] + writable.filter { $0 != first } } ?? writable
+        finish(["events": events, "calendars": preferred.map { $0.title }])
+    }
     func run(_ payload: [String: Any]) {
         switch payload["action"] as? String ?? "status" {
+        case "calendarAccess":
+            guard calendarState() == "notDetermined" else { finish(["calendarPermission": calendarState()]); return }
+            let completion: (Bool, Error?) -> Void = { _, _ in self.finish(["calendarPermission": self.calendarState()]) }
+            if #available(macOS 14.0, *) { store.requestFullAccessToEvents(completion: completion) }
+            else { store.requestAccess(to: .event, completion: completion) }
+        case "events":
+            events(payload)
         case "authorize":
             center.requestAuthorization(options: [.alert, .sound]) { _, error in
                 if let error = error { self.finish(["error": error.localizedDescription]); return }

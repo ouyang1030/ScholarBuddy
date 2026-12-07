@@ -170,6 +170,8 @@ export type CalendarEvent = {
   notes: string;
   calendar: string;
   color: string;
+  // One occurrence of a series: it is changed in Calendar, not here.
+  recurring?: boolean;
 };
 export type FocusCalendarBlock = { id: string; start: string; end: string; target: string };
 export type WorkflowResult = {

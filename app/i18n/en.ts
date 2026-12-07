@@ -361,6 +361,7 @@ export const en = {
     deleteFor: (title: string) => `Delete ${title}`,
     edit: "Edit event",
     delete: "Delete event",
+    recurring: "Repeating event: change it in Calendar",
     refresh: "Refresh",
     syncing: "Syncing…",
     loadFailed: "Calendar could not be loaded.",

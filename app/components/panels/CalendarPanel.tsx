@@ -24,7 +24,7 @@ export function CalendarPanel() {
     setError(null);
     try {
       const response = await bridgeFetch(`/calendar/today?date=${localDateKey(new Date())}`, {
-        signal: AbortSignal.timeout(20000),
+        signal: AbortSignal.timeout(30000),
       });
       const body = await response.json();
       if (!response.ok) throw bridgeFailure(body, "");
@@ -222,7 +222,7 @@ export function CalendarPanel() {
             return (
               <div
                 className={`${active ? "now" : ""} ${deleteId === event.id ? "confirming-delete" : ""}`}
-                key={event.id}
+                key={`${event.id}|${event.start}`}
               >
                 <time>{event.allDay ? t.calendar.allDay : timeLabel(event.start, locale)}</time>
                 <i
@@ -246,20 +246,32 @@ export function CalendarPanel() {
                 ) : (
                   <span className="schedule-actions">
                     {active && <b>{t.calendar.now}</b>}
-                    <button
-                      aria-label={t.calendar.editFor(event.title)}
-                      title={t.calendar.edit}
-                      onClick={() => openEditor(event)}
-                    >
-                      <span aria-hidden="true">✎</span>
-                    </button>
-                    <button
-                      aria-label={t.calendar.deleteFor(event.title)}
-                      title={t.calendar.delete}
-                      onClick={() => setDeleteId(event.id)}
-                    >
-                      <span aria-hidden="true">×</span>
-                    </button>
+                    {event.recurring ? (
+                      <span
+                        role="img"
+                        aria-label={t.calendar.recurring}
+                        title={t.calendar.recurring}
+                      >
+                        ↻
+                      </span>
+                    ) : (
+                      <>
+                        <button
+                          aria-label={t.calendar.editFor(event.title)}
+                          title={t.calendar.edit}
+                          onClick={() => openEditor(event)}
+                        >
+                          <span aria-hidden="true">✎</span>
+                        </button>
+                        <button
+                          aria-label={t.calendar.deleteFor(event.title)}
+                          title={t.calendar.delete}
+                          onClick={() => setDeleteId(event.id)}
+                        >
+                          <span aria-hidden="true">×</span>
+                        </button>
+                      </>
+                    )}
                   </span>
                 )}
               </div>

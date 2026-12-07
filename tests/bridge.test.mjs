@@ -23,6 +23,7 @@ import {
   rotateBridgeToken,
 } from "../bridge/access.mjs";
 import { calendarContext, evidenceManifest, invalidReferenceIds } from "../bridge/ai-run.mjs";
+import { calendarAdapter, runCalendar } from "../bridge/macos.mjs";
 import {
   modelConfig,
   modelRequest,
@@ -1542,6 +1543,119 @@ test("calendar adapter uses interval overlap and preserves notes unless supplied
   assert.match(source, /ScholarBuddy-ID/);
   assert.match(source, /events\.whose/);
   assert.doesNotMatch(source, /startDate >= start && startDate < end/);
+});
+
+test("calendar script answers a probe without reading events and will not change one day of a series", async () => {
+  const source = await readFile(new URL("../bridge/calendar.jxa", import.meta.url), "utf8");
+  const probe = source.indexOf('action === "probe"');
+  assert.ok(probe > 0 && probe < source.indexOf("Calendar.calendars();"));
+  assert.match(source, /if \(recurring\(match\.event\)\) throw new Refusal\("recurring"\)/);
+  assert.match(source, /refused: error\.reason/);
+});
+
+test("calendar reads through the helper's EventKit when it can, and scripting otherwise", async () => {
+  const calls = [];
+  const helped = {
+    events: [{ id: "A", start: "2026-12-07T09:00:00.000Z", recurring: true }],
+    calendars: ["Work"],
+  };
+  const adapter = (helper) =>
+    calendarAdapter({
+      helper: async (action, payload) => {
+        calls.push(["helper", action, payload]);
+        return helper(action, payload);
+      },
+      script: async (action) => {
+        calls.push(["script", action]);
+        return { events: [], calendars: [], via: "script" };
+      },
+    });
+  const range = { start: "2026-12-07T00:00:00.000Z", end: "2026-12-08T00:00:00.000Z" };
+
+  assert.deepEqual(await adapter(async () => helped)("list", range), helped);
+  assert.deepEqual(calls, [
+    ["helper", "events", { start: Date.parse(range.start), end: Date.parse(range.end) }],
+  ]);
+
+  // No permission, no helper, or a helper built before it could list events.
+  for (const helper of [
+    async () => {
+      throw new Error("Allow Calendar access for ScholarBuddy Reminders in System Settings.");
+    },
+    async () => ({ permission: "granted", calendarPermission: "granted" }),
+  ]) {
+    calls.length = 0;
+    assert.equal((await adapter(helper)("list", range)).via, "script");
+    assert.deepEqual(
+      calls.map(([source]) => source),
+      ["helper", "script"],
+    );
+  }
+
+  // Changes, and the probe, always go through scripting.
+  for (const action of ["probe", "create", "update", "delete"]) {
+    calls.length = 0;
+    await adapter(async () => helped)(action, {});
+    assert.deepEqual(calls, [["script", action]]);
+  }
+});
+
+test("calendar failures say whether Calendar refused, timed out, or turned the request down", async () => {
+  const failing = (cause) => ({
+    _calendarRunner: async () => {
+      throw cause;
+    },
+  });
+  const denied = Object.assign(new Error("Command failed"), {
+    stderr: "execution error: Error: Not authorized to send Apple events to Calendar. (-1743)",
+  });
+  await assert.rejects(runCalendar(failing(denied), "probe", {}), {
+    status: 503,
+    code: "calendar_permission",
+  });
+  const slow = Object.assign(new Error("Command failed"), { killed: true, signal: "SIGTERM" });
+  await assert.rejects(runCalendar(failing(slow), "list", {}), {
+    status: 504,
+    code: "calendar_timeout",
+  });
+  const stderr = process.stderr.write;
+  process.stderr.write = () => true;
+  try {
+    await assert.rejects(runCalendar(failing(new Error("boom")), "list", {}), {
+      status: 503,
+      code: "calendar_unavailable",
+    });
+  } finally {
+    process.stderr.write = stderr;
+  }
+  const cancelled = Object.assign(new Error("aborted"), { name: "AbortError" });
+  await assert.rejects(runCalendar(failing(cancelled), "list", {}), { name: "AbortError" });
+
+  // A refusal reaches the workbench as itself, not as Calendar being down.
+  const settings = {
+    ...config("/tmp/unused"),
+    _calendarRunner: async () => ({ refused: "recurring" }),
+  };
+  await assert.rejects(
+    handle(request("/calendar/event", jsonBody("DELETE", { id: "series-uid" })), settings),
+    { status: 409, code: "calendar_recurring", message: /repeats/ },
+  );
+});
+
+test("the setup page's Calendar test probes scripting and prepares the fast read", async () => {
+  const actions = [];
+  const setup = await setupSession({
+    ...config("/tmp/unused"),
+    _calendarRunner: async (action) => {
+      actions.push(action);
+      return { calendars: 3 };
+    },
+    _calendarReading: async () => "denied",
+  });
+  const response = await setup("/setup/test/calendar", jsonBody("POST", {}));
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { connected: true, reading: "denied" });
+  assert.deepEqual(actions, ["probe"]);
 });
 
 test("submission status detection normalizes publisher wording", () => {
